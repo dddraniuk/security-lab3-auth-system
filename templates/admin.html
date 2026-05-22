@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card card-glass p-4 mb-4">
+
+    <h2 class="mb-4">
+        Панель адміністратора
+    </h2>
+
+    <div class="row">
+
+        <div class="col-md-4">
+            <div class="bg-light rounded p-3">
+                <h5>Користувачі</h5>
+                <h2>{{ total_users }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="bg-light rounded p-3">
+                <h5>Адміністратори</h5>
+                <h2>{{ admins }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="bg-light rounded p-3">
+                <h5>2FA</h5>
+                <h2>{{ with_2fa }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card card-glass p-4">
+
+    <h4 class="mb-3">
+        Список користувачів
+    </h4>
+
+    <div class="table-responsive">
+
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>Логін</th>
+                    <th>Роль</th>
+                    <th>Спроби входу</th>
+                    <th>2FA</th>
+                    <th>Статус</th>
+                    <th>Дія</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in users %}
+
+                <tr>
+
+                    <td>{{ user['username'] }}</td>
+
+                    <td>
+                        {% if user['role'] == 'admin' %}
+                            <span class="badge bg-danger">
+                                адміністратор
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                користувач
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ user['failed_attempts'] }}
+                    </td>
+
+                    <td>
+
+                        {% if user['totp_enabled'] == 1 %}
+                            <span class="badge bg-success">
+                                увімкнено
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                вимкнено
+                            </span>
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if user['banned'] == 1 %}
+                            <span class="badge bg-danger">
+                                заблокований
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                активний
+                            </span>
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if user['id'] != current_user['id'] %}
+
+                            <a
+                                class="btn btn-sm {% if user['banned'] == 1 %}btn-success{% else %}btn-danger{% endif %}"
+                                href="{{ url_for('toggle_ban', user_id=user['id']) }}"
+                            >
+
+                                {% if user['banned'] == 1 %}
+                                    Розбанити
+                                {% else %}
+                                    Забанити
+                                {% endif %}
+
+                            </a>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

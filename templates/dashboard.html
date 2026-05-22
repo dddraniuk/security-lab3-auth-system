@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card card-glass p-4">
+
+    <h2 class="mb-3">
+        Панель користувача
+    </h2>
+
+    <p>
+        <b>Логін:</b>
+        {{ current_user['username'] }}
+    </p>
+
+    <p>
+        <b>Роль:</b>
+        {{ current_user['role'] }}
+    </p>
+
+    <p>
+        <b>2FA:</b>
+
+        {% if current_user['totp_enabled'] == 1 %}
+            Увімкнено
+        {% else %}
+            Вимкнено
+        {% endif %}
+    </p>
+
+</div>
+
+{% endblock %}
